@@ -1,0 +1,37 @@
+---
+# Deploy + activate the Qualys Cloud Agent across a Linux fleet.
+# Idempotent; safe to re-run. Activation secrets come from Ansible Vault, not the repo.
+- name: Deploy Qualys Cloud Agent
+  hosts: linux_endpoints
+  become: true
+  vars:
+    # Pulled from group_vars/*/vault.yml (ansible-vault encrypted).
+    qualys_activation_id: "{{ vault_qualys_activation_id }}"
+    qualys_customer_id: "{{ vault_qualys_customer_id }}"
+    agent_pkg_url: "https://artifactory.internal/qualys/qualys-cloud-agent.rpm"
+
+  tasks:
+    - name: Fetch agent package from internal repo
+      ansible.builtin.get_url:
+        url: "{{ agent_pkg_url }}"
+        dest: /tmp/qualys-cloud-agent.rpm
+        mode: "0644"
+
+    - name: Install Cloud Agent
+      ansible.builtin.package:
+        name: /tmp/qualys-cloud-agent.rpm
+        state: present
+
+    - name: Activate agent (runs once)
+      ansible.builtin.command:
+        cmd: >
+          /usr/local/qualys/cloud-agent/bin/qualys-cloud-agent.sh
+          ActivationId={{ qualys_activation_id }}
+          CustomerId={{ qualys_customer_id }}
+        creates: /etc/qualys/cloud-agent/qualys-cloud-agent.conf
+
+    - name: Ensure agent service is enabled + running
+      ansible.builtin.service:
+        name: qualys-cloud-agent
+        state: started
+        enabled: true

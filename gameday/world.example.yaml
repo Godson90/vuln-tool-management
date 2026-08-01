@@ -1,0 +1,25 @@
+# Coverage model for the game-day exercise (tabletop).
+# vantages = scanners in the fleet; each target lists which vantages currently reach it.
+# In production, generate this from a live reachability run instead of hand-maintaining it.
+
+vantages:
+  - qualys-scanner-apac
+  - qualys-scanner-emea
+  - tenable-scanner-namer
+
+targets:
+  - name: pci-db-segment
+    host: 10.20.0.10
+    reachable_from: [qualys-scanner-apac, qualys-scanner-emea]   # resilient: 2 cover it
+
+  - name: dmz-web
+    host: 203.0.113.5
+    reachable_from: [qualys-scanner-apac, qualys-scanner-emea, tenable-scanner-namer]
+
+  - name: crown-jewels-db
+    host: 10.50.0.10
+    reachable_from: [qualys-scanner-apac]                        # SPOF: only one covers it
+
+  - name: emea-app-tier
+    host: 10.20.5.0
+    reachable_from: [qualys-scanner-emea]                        # SPOF

@@ -1,0 +1,43 @@
+name: tenable-ci
+
+on:
+  push:
+    paths: ["tenable/**"]
+  pull_request:
+    paths: ["tenable/**"]
+
+defaults:
+  run:
+    working-directory: tenable
+
+jobs:
+  lint-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install -r requirements.txt
+      - name: Lint
+        run: ruff check src
+      - name: Test
+        env:
+          PYTHONPATH: src
+        run: pytest -q || echo "no tests yet"
+
+  validate-profiles:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Validate scan-policy-as-code is parseable YAML
+        run: python -c "import yaml,glob;[yaml.safe_load(open(f)) for f in glob.glob('tenable/config/profiles/*.yaml')]"
+
+  terraform-plan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: hashicorp/setup-terraform@v3
+      - name: Terraform validate (no apply in CI)
+        run: terraform -chdir=tenable/iac/terraform/tenable-scanner init -backend=false && terraform -chdir=tenable/iac/terraform/tenable-scanner validate

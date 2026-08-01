@@ -1,0 +1,24 @@
+# Qualys automation — non-secret config. Copy to config/config.yaml.
+# Secrets (username/password/base_url) come from the environment; see .env.example.
+
+# Region -> operational metadata. Used by scheduling + coverage tooling to keep scan
+# windows in local business-quiet hours and to map appliances to data centers.
+regions:
+  apac:
+    timezone: Asia/Singapore
+    scan_window: "18:00-06:00"          # local, off-hours
+    asset_group: "APAC-Production"
+  emea:
+    timezone: Europe/London
+    scan_window: "20:00-06:00"
+    asset_group: "EMEA-Production"
+  namer:
+    timezone: America/New_York
+    scan_window: "21:00-05:00"
+    asset_group: "NAMER-Production"
+
+# Option profiles are managed as code (see config/profiles/) and pushed via API.
+option_profiles:
+  standard_vm: 1234567
+  authenticated_vm: 1234568
+  pci_external: 1234569

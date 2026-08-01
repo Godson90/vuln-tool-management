@@ -1,0 +1,59 @@
+---
+# Deploy the reachability probe agent to each scanner vantage.
+# Idempotent. Token comes from Ansible Vault, never the repo. Firewall the agent port to
+# the reachability controller only — the agent is an internal control-plane service.
+- name: Deploy reachability probe agent
+  hosts: scanner_vantages
+  become: true
+  vars:
+    bind_host: "0.0.0.0"
+    bind_port: 8891
+    probe_agent_token: "{{ vault_probe_agent_token }}"
+    # Only allow probing the networks this scanner is meant to cover.
+    allow_cidrs: "{{ scanner_allow_cidrs | default([]) }}"
+
+  tasks:
+    - name: Create service account
+      ansible.builtin.user:
+        name: probeagent
+        system: true
+        shell: /usr/sbin/nologin
+
+    - name: Install agent
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/../probe_agent.py"
+        dest: /opt/probe-agent/probe_agent.py
+        mode: "0755"
+
+    - name: Write environment file (token + allowlist)
+      ansible.builtin.copy:
+        dest: /etc/probe-agent/env
+        mode: "0600"
+        content: |
+          BIND_HOST={{ bind_host }}
+          BIND_PORT={{ bind_port }}
+          PROBE_AGENT_TOKEN={{ probe_agent_token }}
+          ALLOW_ARGS={% for c in allow_cidrs %}--allow {{ c }} {% endfor %}
+      no_log: true
+
+    - name: Install systemd unit
+      ansible.builtin.copy:
+        src: "{{ playbook_dir }}/probe-agent.service"
+        dest: /etc/systemd/system/probe-agent.service
+        mode: "0644"
+
+    - name: Enable + start agent
+      ansible.builtin.systemd:
+        name: probe-agent
+        state: restarted
+        enabled: true
+        daemon_reload: true
+
+    - name: Verify agent health
+      ansible.builtin.uri:
+        url: "http://127.0.0.1:{{ bind_port }}/health"
+        return_content: true
+      register: health
+      retries: 5
+      delay: 2
+      until: health.status == 200

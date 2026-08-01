@@ -1,0 +1,9 @@
+# Tenable automation codebase — runtime deps
+requests>=2.31
+PyYAML>=6.0
+# Prefer the official SDK for production workflows:
+pytenable>=1.5
+
+# dev / test
+pytest>=8.0
+ruff>=0.5

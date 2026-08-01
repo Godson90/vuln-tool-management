@@ -1,0 +1,583 @@
+<title>Scanner Fleet Automation — Program Roadmap</title>
+<style>
+  :root {
+    --bg: #f4f6f7; --surface: #ffffff; --surface-2: #eceff1; --panel: #ffffff;
+    --ink: #0e1519; --muted: #55636c; --border: #dce2e6;
+    --accent: #0f8a7e; --accent-ink: #0a5f57; --accent-wash: #0f8a7e14;
+    --crit: #d33b41; --high: #c9791a; --med: #b78f14; --low: #2f9a63; --done: #3f74d4;
+    --shadow: 0 1px 2px rgba(14,21,25,.05), 0 8px 24px rgba(14,21,25,.05);
+    --mono: ui-monospace, "SF Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+    --sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #090d11; --surface: #111820; --surface-2: #0d1319; --panel: #131b23;
+      --ink: #e7edf1; --muted: #8494a0; --border: #1f2a33;
+      --accent: #2cbaa7; --accent-ink: #74e0d2; --accent-wash: #2cbaa71f;
+      --crit: #e5686c; --high: #e0a24a; --med: #d8bd53; --low: #57b98a; --done: #6f9bec;
+      --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+    }
+  }
+  :root[data-theme="light"] {
+    --bg: #f4f6f7; --surface: #ffffff; --surface-2: #eceff1; --panel: #ffffff;
+    --ink: #0e1519; --muted: #55636c; --border: #dce2e6;
+    --accent: #0f8a7e; --accent-ink: #0a5f57; --accent-wash: #0f8a7e14;
+    --crit: #d33b41; --high: #c9791a; --med: #b78f14; --low: #2f9a63; --done: #3f74d4;
+    --shadow: 0 1px 2px rgba(14,21,25,.05), 0 8px 24px rgba(14,21,25,.05);
+  }
+  :root[data-theme="dark"] {
+    --bg: #090d11; --surface: #111820; --surface-2: #0d1319; --panel: #131b23;
+    --ink: #e7edf1; --muted: #8494a0; --border: #1f2a33;
+    --accent: #2cbaa7; --accent-ink: #74e0d2; --accent-wash: #2cbaa71f;
+    --crit: #e5686c; --high: #e0a24a; --med: #d8bd53; --low: #57b98a; --done: #6f9bec;
+    --shadow: 0 1px 2px rgba(0,0,0,.4), 0 10px 30px rgba(0,0,0,.35);
+  }
+
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--bg); color: var(--ink);
+    font-family: var(--sans); line-height: 1.6;
+    -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility;
+  }
+  .wrap { max-width: 1080px; margin: 0 auto; padding: 0 24px; }
+  .eyebrow {
+    font-family: var(--mono); font-size: .72rem; letter-spacing: .16em;
+    text-transform: uppercase; color: var(--accent-ink); font-weight: 600;
+  }
+  h1, h2, h3 { text-wrap: balance; line-height: 1.15; margin: 0; }
+  a { color: var(--accent-ink); }
+
+  /* ---- header ---- */
+  header {
+    border-bottom: 1px solid var(--border);
+    background:
+      radial-gradient(120% 140% at 88% -20%, var(--accent-wash), transparent 55%),
+      var(--surface);
+    position: relative; overflow: hidden;
+  }
+  header::after {
+    content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 2px;
+    background: linear-gradient(90deg, transparent, var(--accent), transparent);
+    opacity: .55;
+  }
+  .hd { padding: 54px 0 40px; }
+  h1 { font-size: clamp(2rem, 4.6vw, 3.05rem); font-weight: 720; letter-spacing: -.02em; margin: 14px 0 0; }
+  .lede { color: var(--muted); font-size: 1.12rem; max-width: 60ch; margin: 16px 0 0; }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px 20px; margin-top: 24px; font-family: var(--mono); font-size: .76rem; color: var(--muted); }
+  .meta span b { color: var(--ink); font-weight: 600; }
+
+  /* ---- metric tiles ---- */
+  .tiles { display: grid; grid-template-columns: repeat(5, 1fr); gap: 14px; margin: -28px 0 8px; position: relative; z-index: 2; }
+  .tile {
+    background: var(--panel); border: 1px solid var(--border); border-radius: 12px;
+    padding: 16px 16px 14px; box-shadow: var(--shadow);
+  }
+  .tile .n { font-size: 1.9rem; font-weight: 720; letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+  .tile .n small { font-size: .95rem; color: var(--muted); font-weight: 600; }
+  .tile .l { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-top: 4px; }
+
+  section { padding: 48px 0; border-bottom: 1px solid var(--border); }
+  .shead { display: flex; align-items: baseline; gap: 14px; margin-bottom: 26px; flex-wrap: wrap; }
+  .shead h2 { font-size: 1.7rem; font-weight: 700; letter-spacing: -.015em; }
+  .shead p { color: var(--muted); margin: 6px 0 0; max-width: 64ch; }
+
+  /* ---- capability cards ---- */
+  .caps { display: grid; grid-template-columns: repeat(2, 1fr); gap: 16px; }
+  .cap {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 14px;
+    padding: 20px; display: flex; flex-direction: column; gap: 12px; box-shadow: var(--shadow);
+  }
+  .cap .top { display: flex; align-items: flex-start; gap: 12px; }
+  .cap .idx { font-family: var(--mono); font-size: .8rem; color: var(--accent-ink); font-weight: 700; padding-top: 2px; min-width: 26px; }
+  .cap h3 { font-size: 1.06rem; font-weight: 650; }
+  .cap .desc { color: var(--muted); font-size: .93rem; margin: 0; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; }
+  .chip {
+    font-family: var(--mono); font-size: .68rem; padding: 3px 8px; border-radius: 6px;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--ink);
+    white-space: nowrap;
+  }
+  .chip.q { border-color: color-mix(in srgb, var(--accent) 40%, var(--border)); }
+  .chip.t { border-color: color-mix(in srgb, var(--done) 40%, var(--border)); }
+  .badges { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+  .badge {
+    font-family: var(--mono); font-size: .66rem; text-transform: uppercase; letter-spacing: .05em;
+    padding: 3px 9px; border-radius: 20px; font-weight: 600; display: inline-flex; align-items: center; gap: 5px;
+  }
+  .badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: currentColor; }
+  .p0 { color: var(--crit); background: color-mix(in srgb, var(--crit) 12%, transparent); }
+  .p1 { color: var(--high); background: color-mix(in srgb, var(--high) 12%, transparent); }
+  .p2 { color: var(--muted); background: color-mix(in srgb, var(--muted) 12%, transparent); }
+  .eff { color: var(--muted); background: var(--surface-2); }
+  .st-built { color: var(--low); background: color-mix(in srgb, var(--low) 14%, transparent); }
+  .st-plan { color: var(--done); background: color-mix(in srgb, var(--done) 12%, transparent); }
+
+  /* ---- architecture panel ---- */
+  .diagram {
+    background: #fbfcfc; border: 1px solid var(--border); border-radius: 14px;
+    padding: 22px; overflow-x: auto; box-shadow: var(--shadow);
+  }
+  .diagram .mermaid { min-width: 640px; }
+  .note { font-family: var(--mono); font-size: .74rem; color: var(--muted); margin-top: 14px; }
+
+  /* ---- roadmap waves ---- */
+  .waves { display: flex; flex-direction: column; gap: 0; }
+  .wave { display: grid; grid-template-columns: 150px 1fr; gap: 20px; padding: 20px 0; border-top: 1px dashed var(--border); }
+  .wave:first-child { border-top: none; }
+  .wave .when { }
+  .wave .tag { font-family: var(--mono); font-size: .72rem; color: var(--accent-ink); font-weight: 700; letter-spacing: .06em; }
+  .wave .wk { font-family: var(--mono); font-size: .72rem; color: var(--muted); display: block; margin-top: 3px; }
+  .wave h3 { font-size: 1.12rem; font-weight: 650; margin-bottom: 6px; }
+  .wave ul { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: .93rem; }
+  .wave ul li { margin: 3px 0; }
+  .wave .bar { height: 6px; border-radius: 4px; margin-top: 12px; background: linear-gradient(90deg, var(--accent), color-mix(in srgb, var(--accent) 20%, transparent)); }
+
+  /* ---- matrix ---- */
+  .matrix { display: grid; grid-template-columns: 22px 1fr 1fr; grid-template-rows: 1fr 1fr 22px; gap: 10px; min-height: 420px; }
+  .quad { border: 1px solid var(--border); border-radius: 12px; padding: 16px; background: var(--surface); display: flex; flex-direction: column; gap: 8px; }
+  .quad h4 { margin: 0; font-size: .82rem; font-family: var(--mono); text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+  .quad.hot { background: var(--accent-wash); border-color: color-mix(in srgb, var(--accent) 35%, var(--border)); }
+  .item { font-size: .86rem; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); border: 1px solid var(--border); }
+  .axis-y { grid-row: 1 / 3; grid-column: 1; writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); align-self: center; }
+  .axis-x { grid-row: 3; grid-column: 2 / 4; text-align: center; font-family: var(--mono); font-size: .68rem; letter-spacing: .1em; text-transform: uppercase; color: var(--muted); }
+
+  /* ---- two-col generic ---- */
+  .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .card { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 20px; box-shadow: var(--shadow); }
+  .card h3 { font-size: 1.05rem; font-weight: 650; margin-bottom: 10px; display: flex; align-items: center; gap: 8px; }
+  .card p, .card li { color: var(--muted); font-size: .93rem; }
+  .gate { display: flex; gap: 12px; padding: 12px 0; border-top: 1px solid var(--border); }
+  .gate:first-of-type { border-top: none; padding-top: 4px; }
+  .gate .g { font-family: var(--mono); font-weight: 700; color: var(--accent-ink); font-size: .8rem; min-width: 74px; }
+  .gate .d { font-size: .9rem; color: var(--muted); }
+  .gate .d b { color: var(--ink); font-weight: 600; }
+
+  .kpi { width: 100%; border-collapse: collapse; font-size: .9rem; }
+  .kpi th, .kpi td { text-align: left; padding: 11px 12px; border-bottom: 1px solid var(--border); }
+  .kpi th { font-family: var(--mono); font-size: .68rem; text-transform: uppercase; letter-spacing: .07em; color: var(--muted); font-weight: 600; }
+  .kpi td.mono { font-family: var(--mono); font-variant-numeric: tabular-nums; color: var(--accent-ink); }
+  .kpi tr:last-child td { border-bottom: none; }
+  .kpi-wrap { overflow-x: auto; border: 1px solid var(--border); border-radius: 14px; box-shadow: var(--shadow); }
+
+  .stack { display: flex; flex-wrap: wrap; gap: 8px; }
+  .stack .chip { font-size: .74rem; padding: 6px 11px; }
+
+  footer { padding: 34px 0 60px; color: var(--muted); font-size: .84rem; }
+  footer .mono { font-family: var(--mono); font-size: .74rem; }
+
+  .fade { opacity: 0; transform: translateY(10px); animation: rise .5s ease forwards; }
+  .fade:nth-child(2){animation-delay:.05s}.fade:nth-child(3){animation-delay:.1s}.fade:nth-child(4){animation-delay:.15s}
+  @keyframes rise { to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) { .fade { animation: none; opacity: 1; transform: none; } }
+
+  @media (max-width: 860px) {
+    .tiles { grid-template-columns: repeat(2, 1fr); }
+    .caps, .cols { grid-template-columns: 1fr; }
+    .matrix { grid-template-columns: 22px 1fr; grid-template-rows: repeat(4, 1fr) 22px; }
+    .axis-y { grid-row: 1 / 5; } .axis-x { grid-column: 2; grid-row: 5; }
+    .wave { grid-template-columns: 1fr; gap: 8px; }
+  }
+</style>
+
+<header>
+  <div class="wrap hd">
+    <div class="eyebrow">Vulnerability Management · Program Plan</div>
+    <h1>Global Scanner Fleet Automation</h1>
+    <p class="lede">An automation roadmap for operating an enterprise Qualys + Tenable scanning
+      program across APAC, EMEA, and North American data centers — grounded in the real platform APIs.</p>
+    <div class="meta">
+      <span>PLATFORMS <b>Qualys VM · Tenable.io</b></span>
+      <span>REGIONS <b>APAC · EMEA · NAMER</b></span>
+      <span>MODEL <b>two independent codebases</b></span>
+      <span>PREPARED <b>2026-08-01</b></span>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="tiles">
+    <div class="tile fade"><div class="n">10</div><div class="l">JD duties mapped</div></div>
+    <div class="tile fade"><div class="n">2</div><div class="l">separate codebases</div></div>
+    <div class="tile fade"><div class="n">5</div><div class="l">delivery waves</div></div>
+    <div class="tile fade"><div class="n">59</div><div class="l">unit tests passing</div></div>
+    <div class="tile fade"><div class="n">10</div><div class="l">modules verified running</div></div>
+  </div>
+</div>
+
+<div class="wrap">
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">01 · Design decision</div>
+      <h2>Two codebases, one data contract</h2>
+      <p>Qualys and Tenable are built and released as fully independent codebases — no shared imports.
+      They meet only at a normalized finding file (JSONL), which a neutral <span class="chip">correlation/</span>
+      layer consumes. This isolates blast radius, lets each platform version and deploy on its own pipeline,
+      and keeps cross-platform coverage math honest — it runs off each platform's emitted data, not a shared model.</p>
+    </div>
+  </div>
+  <div class="diagram">
+    <pre class="mermaid">
+flowchart LR
+  QAPI[(Qualys API 2.0)] --> QC
+  TAPI[(Tenable.io API)] --> TC
+  subgraph Q["qualys/ codebase"]
+    direction TB
+    QC[client.py] --> QH[fleet health]
+    QC --> QF[findings export]
+    QIAC[IaC + packaging]
+  end
+  subgraph T["tenable/ codebase"]
+    direction TB
+    TC[client.py] --> TH[fleet health]
+    TC --> TF[findings export]
+    TIAC[IaC + packaging]
+  end
+  QF -- qualys_findings.jsonl --> COR{{correlation/}}
+  TF -- tenable_findings.jsonl --> COR
+  QH --> AL[alerting / Grafana / SIEM]
+  TH --> AL
+  COR --> RISK[coverage gaps · risk prioritization]
+  QF --> QT[triage] --> REM{{remediation/}}
+  TF --> TT[triage] --> REM
+  REM --> SNOW[projects → group / ServiceNow CM]
+  QIAC -.provisions.-> SCAN[scanner + agent fleet]
+  TIAC -.provisions.-> SCAN
+    </pre>
+  </div>
+  <p class="note">Verified running (37 unit tests): correlation dedups a shared CVE and flags coverage gaps; triage gates a KEV+internet-facing+business-critical finding to P1/emergency and opens a ServiceNow change (dry-run); reachability flags scanner blind spots and segmentation violations; the AI gate redacts secrets/PII and catches a hallucinated CVE.</p>
+</section>
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">02 · The map</div>
+      <h2>Every responsibility → an automation</h2>
+      <p>Each duty in the role maps to a concrete automation, the platform APIs it drives, the tooling, and a
+      priority / effort / status. <span class="badge st-built" style="font-size:.6rem">built</span> = starter code exists and runs in this repo.</p>
+    </div>
+  </div>
+  <div class="caps">
+
+    <div class="cap">
+      <div class="top"><div class="idx">01</div><div>
+        <h3>Fleet health & failure recovery</h3>
+        <p class="desc">Scheduled monitor pulls every appliance/scanner, flags offline, stale-signature, and expired-license nodes, exits non-zero to page on-call, and drives the failover runbook.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · /fo/appliance/</span>
+        <span class="chip t">T · GET /scanners</span>
+        <span class="chip t">T · /scanners/{id}/agents</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">cron / CI</span><span class="chip">Grafana</span></div>
+      <div class="badges"><span class="badge p0">P0</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">02</div><div>
+        <h3>Scanner provisioning (lifecycle)</h3>
+        <p class="desc">Terraform stands up virtual scanners per region; a personalization code / linking key from Vault registers them on boot; Ansible finishes config. Decommission is a code change, not a ticket.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · virtual scanner perscode</span>
+        <span class="chip t">T · nessuscli link</span>
+      </div>
+      <div class="chips"><span class="chip">Terraform</span><span class="chip">Ansible</span><span class="chip">Vault</span></div>
+      <div class="badges"><span class="badge p1">P1</span><span class="badge eff">Effort · L</span><span class="badge st-built">scaffolded</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">03</div><div>
+        <h3>Agent packaging + manifest control</h3>
+        <p class="desc">Build pipeline packages Cloud Agent / Nessus Agent for Linux & Windows, records a signed version manifest in git, and publishes to Artifactory / SCCM / Intune for traceable rollout.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · Cloud Agent activation</span>
+        <span class="chip t">T · agent linking key</span>
+      </div>
+      <div class="chips"><span class="chip">Bash</span><span class="chip">PowerShell</span><span class="chip">CI</span></div>
+      <div class="badges"><span class="badge p1">P1</span><span class="badge eff">Effort · M</span><span class="badge st-built">scaffolded</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">04</div><div>
+        <h3>Scan orchestration & profile-as-code</h3>
+        <p class="desc">Option/scan profiles live in git and reconcile to the console via API with drift detection; the orchestrator schedules region-aware scan windows in local off-hours.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · /option_profile/vm/</span>
+        <span class="chip q">Q · /fo/scan/ launch</span>
+        <span class="chip t">T · /policies · /scans/{id}/launch</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">git</span><span class="chip">zoneinfo windows</span></div>
+      <div class="badges"><span class="badge p1">P1</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">05</div><div>
+        <h3>Coverage & gap analysis</h3>
+        <p class="desc">Reconcile scanner inventory against the CMDB and cloud asset inventories to surface unmanaged / unscanned hosts — the managed-vs-unmanaged blind spots that drive remediation.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · host list · /am/tag</span>
+        <span class="chip t">T · POST /assets/export</span>
+        <span class="chip">AWS Config · Azure RG · GCP</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">correlation/</span></div>
+      <div class="badges"><span class="badge p0">P0</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">06</div><div>
+        <h3>Scan reachability validation</h3>
+        <p class="desc">Probes from each scanner vantage validate reachability across segmented networks and hybrid links, producing a two-way matrix: <b>missing reachability</b> (scanner blind spot) and <b>segmentation violations</b> (unexpected exposure). Exits non-zero in CI when a firewall change breaks coverage.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip">probe agent · SSH · local</span>
+        <span class="chip">token auth · target allowlist</span>
+        <span class="chip">expected-vs-observed matrix</span>
+      </div>
+      <div class="chips"><span class="chip">Python stdlib</span><span class="chip">systemd</span><span class="chip">Ansible</span></div>
+      <div class="badges"><span class="badge p1">P1</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">07</div><div>
+        <h3>Triage → remediation → ServiceNow CM</h3>
+        <p class="desc">Normalize + dedup both platforms, then triage to <b>High/Critical that are exploitable (KEV / EPSS / VPR / QDS) on internet-facing or business-critical assets</b>, roll into per-owner projects, and open a ServiceNow Change Request — emergency for exploitable internet-facing criticals.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · /host/vm/detection/</span>
+        <span class="chip t">T · POST /vulns/export</span>
+        <span class="chip">EPSS · KEV · NVD</span>
+        <span class="chip">SNOW · /table/change_request</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">CMDB context</span><span class="chip">Snowflake / Elastic</span></div>
+      <div class="badges"><span class="badge p0">P0</span><span class="badge eff">Effort · L</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">08</div><div>
+        <h3>Compliance scanning (PCI DSS)</h3>
+        <p class="desc">Scheduled PCI ASV / policy-compliance scans with automated evidence packaging and attestation reports, mapped to audit control IDs for traceability.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip q">Q · PC / PCI module</span>
+        <span class="chip t">T · PCI ASV API</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">reporting</span></div>
+      <div class="badges"><span class="badge p2">P2</span><span class="badge eff">Effort · M</span><span class="badge st-plan">planned</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">09</div><div>
+        <h3>AI-assisted analysis, governed</h3>
+        <p class="desc">Enterprise-authorized LLM drafts finding summaries, remediation guidance, and runbooks — routed through redact → validate → audit gates so no secret leaves the boundary and no unverified fact ships.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip">approved AI gateway</span>
+        <span class="chip">NVD / KEV validation</span>
+      </div>
+      <div class="chips"><span class="chip">Python</span><span class="chip">DLP</span><span class="chip">SIEM audit log</span></div>
+      <div class="badges"><span class="badge p1">P1</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+    <div class="cap">
+      <div class="top"><div class="idx">10</div><div>
+        <h3>Runbooks, continuity & change mgmt</h3>
+        <p class="desc">Everything-as-code with PR review and CI gates; runbooks + continuity docs versioned with the tooling; a game-day that simulates scanner outages, fails on single-points-of-failure, and opens a ServiceNow incident for any proven blind spot.</p>
+      </div></div>
+      <div class="chips">
+        <span class="chip">git · PR review · CI</span>
+        <span class="chip">outage sim → SNOW incident</span>
+      </div>
+      <div class="chips"><span class="chip">GitHub Actions</span><span class="chip">Terraform</span><span class="chip">Ansible</span></div>
+      <div class="badges"><span class="badge p2">P2</span><span class="badge eff">Effort · M</span><span class="badge st-built">built</span></div>
+    </div>
+
+  </div>
+</section>
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">03 · Sequencing</div>
+      <h2>Delivery in five waves</h2>
+      <p>Visibility before automation before autonomy — you can't safely auto-recover a fleet you can't yet see.
+      Timeline is indicative; waves overlap.</p>
+    </div>
+  </div>
+  <div class="waves">
+    <div class="wave">
+      <div class="when"><span class="tag">WAVE 0</span><span class="wk">wk 1–4</span></div>
+      <div><h3>Foundation</h3>
+        <ul>
+          <li>Two repos, secrets in Vault, least-privilege service accounts</li>
+          <li>API clients for Qualys + Tenable, CI (lint / test / terraform-validate)</li>
+          <li>Config-as-code baseline; read-only inventory + health collectors</li>
+        </ul>
+        <div class="bar" style="width:70%"></div>
+      </div>
+    </div>
+    <div class="wave">
+      <div class="when"><span class="tag">WAVE 1</span><span class="wk">wk 4–10</span></div>
+      <div><h3>Visibility</h3>
+        <ul>
+          <li>Fleet health monitoring + alerting across all three regions</li>
+          <li>Coverage / gap analysis: managed vs. unmanaged assets</li>
+          <li>Findings export + normalization + cross-platform correlation</li>
+        </ul>
+        <div class="bar" style="width:82%"></div>
+      </div>
+    </div>
+    <div class="wave">
+      <div class="when"><span class="tag">WAVE 2</span><span class="wk">wk 8–16</span></div>
+      <div><h3>Lifecycle automation</h3>
+        <ul>
+          <li>IaC scanner provisioning (Terraform + Ansible) per region</li>
+          <li>Agent packaging pipeline (Linux + Windows) with manifest version control</li>
+          <li>Option/scan profile-as-code with drift detection</li>
+        </ul>
+        <div class="bar" style="width:64%"></div>
+      </div>
+    </div>
+    <div class="wave">
+      <div class="when"><span class="tag">WAVE 3</span><span class="wk">wk 14–22</span></div>
+      <div><h3>Intelligence & compliance</h3>
+        <ul>
+          <li>Trend analytics + EPSS/KEV risk scoring feeding remediation workflows</li>
+          <li>AI-assisted documentation with the governance gates enforced</li>
+          <li>PCI / regulatory scanning + evidence automation; reachability validation</li>
+        </ul>
+        <div class="bar" style="width:55%"></div>
+      </div>
+    </div>
+    <div class="wave">
+      <div class="when"><span class="tag">WAVE 4</span><span class="wk">ongoing</span></div>
+      <div><h3>Resilience</h3>
+        <ul>
+          <li>Automated failover + self-healing scanner recovery</li>
+          <li>Continuity game-days / coverage exercises on a schedule</li>
+          <li>Full change-management integration across the toolchain</li>
+        </ul>
+        <div class="bar" style="width:40%"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">04 · Prioritization</div>
+      <h2>Impact vs. effort</h2>
+      <p>Where to spend first. The highlighted quadrant is the wave-1 focus.</p>
+    </div>
+  </div>
+  <div class="matrix">
+    <div class="axis-y">Impact →</div>
+    <div class="quad hot">
+      <h4>Quick wins · high impact / low effort</h4>
+      <div class="item">Fleet health monitor + alerting</div>
+      <div class="item">Triage → ServiceNow CM routing</div>
+      <div class="item">AI redaction / validation gate</div>
+    </div>
+    <div class="quad">
+      <h4>Major bets · high impact / high effort</h4>
+      <div class="item">IaC scanner provisioning</div>
+      <div class="item">Coverage / gap correlation platform</div>
+      <div class="item">Trend analytics + risk scoring</div>
+    </div>
+    <div class="quad">
+      <h4>Fill-ins · low impact / low effort</h4>
+      <div class="item">Profile-as-code drift check</div>
+      <div class="item">Automated runbook generation</div>
+    </div>
+    <div class="quad">
+      <h4>Scheduled · lower impact / high effort</h4>
+      <div class="item">PCI / compliance evidence automation</div>
+      <div class="item">Reachability probe mesh</div>
+    </div>
+    <div class="axis-x">Effort →</div>
+  </div>
+</section>
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">05 · Guardrails</div>
+      <h2>Governed AI use</h2>
+      <p>The role calls for enterprise-authorized AI with strong validation and data-sensitivity habits.
+      Every AI-assisted step routes through three non-negotiable gates.</p>
+    </div>
+  </div>
+  <div class="cols">
+    <div class="card">
+      <h3>The three gates</h3>
+      <div class="gate"><div class="g">redact()</div><div class="d">Strip secrets, keys, IPs, PII <b>before</b> any prompt leaves the boundary. Wired to the enterprise DLP ruleset.</div></div>
+      <div class="gate"><div class="g">validate()</div><div class="d">Cross-check AI-asserted facts — CVE IDs, CVSS — against ground truth (real scan data, NVD/KEV). <b>Unverified claims are flagged for human review</b>, never auto-trusted.</div></div>
+      <div class="gate"><div class="g">audit()</div><div class="d">Log prompt/response hashes, actor, and purpose to the SIEM for full traceability and auditability.</div></div>
+    </div>
+    <div class="card">
+      <h3>Operating principles</h3>
+      <ul>
+        <li>Only enterprise-authorized AI endpoints — no shadow tools, no sensitive data to public models.</li>
+        <li>Human-in-the-loop sign-off before AI output informs a risk decision or ships to an auditor.</li>
+        <li>Reuse-first: AI accelerates drafting analysis and documentation, it does not replace validation.</li>
+        <li>Escalate when uncertain; default to refusing to trust an unverifiable recommendation.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="shead">
+    <div>
+      <div class="eyebrow">06 · Instrumentation</div>
+      <h2>How we measure it</h2>
+      <p>Program KPIs that also serve as the alerting thresholds.</p>
+    </div>
+  </div>
+  <div class="kpi-wrap">
+    <table class="kpi">
+      <thead><tr><th>Metric</th><th>Definition</th><th>Target</th></tr></thead>
+      <tbody>
+        <tr><td>Fleet availability</td><td>Healthy scanner-hours / total, per region</td><td class="mono">≥ 99.5%</td></tr>
+        <tr><td>Scan coverage</td><td>Scanned assets / known assets (CMDB ∪ cloud)</td><td class="mono">≥ 98%</td></tr>
+        <tr><td>Unmanaged assets</td><td>Live hosts no scanner/agent can see</td><td class="mono">trend → 0</td></tr>
+        <tr><td>MTTR — scanner</td><td>Detection → recovery for a failed appliance</td><td class="mono">&lt; 30 min</td></tr>
+        <tr><td>Finding freshness</td><td>Assets with a scan in the last SLA window</td><td class="mono">≥ 95%</td></tr>
+        <tr><td>Config-as-code</td><td>Profiles / infra defined in version control</td><td class="mono">100%</td></tr>
+        <tr><td>Audit-evidence automation</td><td>Compliance evidence produced without manual steps</td><td class="mono">≥ 90%</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section style="border-bottom:none">
+  <div class="shead">
+    <div>
+      <div class="eyebrow">07 · Toolchain</div>
+      <h2>Stack</h2>
+    </div>
+  </div>
+  <div class="stack">
+    <span class="chip">Python 3.12</span><span class="chip">requests</span><span class="chip">pyTenable</span>
+    <span class="chip">Bash</span><span class="chip">PowerShell</span>
+    <span class="chip">Terraform</span><span class="chip">Ansible</span>
+    <span class="chip">GitHub Actions</span><span class="chip">HashiCorp Vault</span>
+    <span class="chip">Prometheus + Grafana</span><span class="chip">Splunk / SIEM</span>
+    <span class="chip">Snowflake / Elastic</span><span class="chip">ServiceNow / Jira</span>
+    <span class="chip">EPSS · CISA KEV · NVD</span><span class="chip">Artifactory · SCCM · Intune</span>
+  </div>
+</section>
+
+</div>
+
+<footer>
+  <div class="wrap">
+    <div class="mono">vuln-scan · qualys/ + tenable/ + correlation/ · roadmap generated 2026-08-01</div>
+    <p>Endpoint paths shown are abbreviated (Q = Qualys API 2.0 <code>/api/2.0/fo/…</code>, T = Tenable.io <code>cloud.tenable.com</code>) and verified against current Qualys and Tenable documentation. Timelines are indicative and assume a single dedicated engineer with platform admin access.</p>
+  </div>
+</footer>

@@ -1,0 +1,19 @@
+# Scan-policy-as-code (Tenable.io).
+# Source of truth in git; a sync job reconciles against the live policy via the
+# /policies API so drift between git and the console is caught on every pipeline run.
+name: "STD-Network-Authenticated-2024"
+template: "advanced"            # Tenable policy template family
+settings:
+  discovery:
+    port_scan_range: "default"
+    ping_hosts: true
+  assessment:
+    accuracy: "avoid_false_alarms"
+    thoroughness: "normal"       # normal | complete (heavier)
+  authentication:
+    - windows
+    - ssh
+  report:
+    severity_basis: "cvss_v3"
+recurrence:
+  managed_by: "orchestrator"     # scheduling driven by regions[].scan_window

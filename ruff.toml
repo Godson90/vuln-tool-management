@@ -1,0 +1,12 @@
+line-length = 100
+target-version = "py312"
+
+[lint]
+# Pyflakes (F) catches the high-value stuff (unused imports, undefined names); E/W are
+# pycodestyle basics. Kept deliberately lean so lint flags real problems, not style taste.
+select = ["E4", "E7", "E9", "F", "W"]
+
+[lint.per-file-ignores]
+# conftest.py deliberately mutates sys.path before any import.
+"**/conftest.py" = ["E402"]
+"**/tests/**" = ["E402"]

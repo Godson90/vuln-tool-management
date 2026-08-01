@@ -1,0 +1,22 @@
+# Option-profile-as-code (Qualys VM).
+# Source of truth lives here in git; a sync job reconciles it against the live profile via
+#   POST /api/2.0/fo/subscription/option_profile/vm/  (action=create|update)
+# so drift between git and the console is detected and corrected on every pipeline run.
+name: "STD-VM-Authenticated-2024"
+scan:
+  # Balanced intensity — tuned per region in config.yaml, not hard-coded here.
+  performance: "Normal"                 # Normal | High | Custom
+  ports:
+    tcp: "standard_scan"                # standard | light | full | custom list
+    udp: "standard_scan"
+  authentication:
+    - windows
+    - unix
+  vulnerability_detection: "complete"   # complete | custom
+  dissolvable_agent: true               # required for some authenticated checks
+kb:
+  detection_scope: "all"
+recurrence:
+  # Scheduling handled by the orchestrator using regions[].scan_window; profile stays
+  # schedule-agnostic so one profile serves all three regions.
+  managed_by: "orchestrator"

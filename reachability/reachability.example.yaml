@@ -1,0 +1,41 @@
+# Scan-reachability definition. Vantages = where we probe FROM (scanner network locations);
+# targets = what must (or must not) be reachable, on which ports.
+#
+# In production the probe should originate from each scanner's vantage point — swap
+# local_prober_factory for a remote-dispatch factory (SSH / probe agent / vendor test).
+
+vantages:
+  # agent_url = probe_agent deployed on/near the scanner (for --transport agent)
+  # ssh_host  = where to SSH to probe from             (for --transport ssh)
+  - name: qualys-scanner-apac
+    region: apac
+    agent_url: http://10.10.1.5:8891
+    ssh_host: scanuser@10.10.1.5
+  - name: qualys-scanner-emea
+    region: emea
+    agent_url: http://10.20.1.5:8891
+    ssh_host: scanuser@10.20.1.5
+  - name: tenable-scanner-namer
+    region: namer
+    agent_url: http://10.30.1.5:8891
+    ssh_host: scanuser@10.30.1.5
+
+targets:
+  # PCI database segment — only in-region scanners should reach it, on DB + agent ports.
+  - name: pci-db-segment
+    host: 10.20.0.10
+    ports: [1433, 443]
+    expected: reachable
+    scope: [apac, emea]        # NAMER scanner is intentionally out of scope
+
+  # Internet-facing DMZ web tier — every scanner should reach 443.
+  - name: dmz-web
+    host: 203.0.113.5
+    ports: [443]
+    expected: reachable
+
+  # Isolated OT/lab network — scanners must NOT reach it (segmentation check).
+  - name: ot-isolated
+    host: 10.99.0.5
+    ports: [502, 22]
+    expected: blocked

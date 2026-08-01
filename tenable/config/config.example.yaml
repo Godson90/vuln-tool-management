@@ -1,0 +1,23 @@
+# Tenable automation — non-secret config. Copy to config/config.yaml.
+# Secrets (keys/base_url) come from the environment; see .env.example.
+
+# Tenable "networks" isolate overlapping IP spaces per region — map them here.
+regions:
+  apac:
+    timezone: Asia/Singapore
+    scan_window: "18:00-06:00"
+    network: "apac-prod"
+  emea:
+    timezone: Europe/London
+    scan_window: "20:00-06:00"
+    network: "emea-prod"
+  namer:
+    timezone: America/New_York
+    scan_window: "21:00-05:00"
+    network: "namer-prod"
+
+# Scan policy templates managed as code (see config/profiles/) and pushed via API.
+policies:
+  basic_network: "policy-uuid-here"
+  authenticated: "policy-uuid-here"
+  pci_asv: "policy-uuid-here"

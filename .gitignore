@@ -1,0 +1,17 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+.env
+config/config.yaml
+*_findings.jsonl
+*_candidates.jsonl
+projects.json
+dist/
+artifacts/
+kev.json
+epss.json
+cmdb.json
+
+# Local tooling / session state
+.claude/

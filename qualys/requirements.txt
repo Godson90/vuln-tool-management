@@ -1,0 +1,7 @@
+# Qualys automation codebase — runtime deps
+requests>=2.31
+PyYAML>=6.0
+
+# dev / test
+pytest>=8.0
+ruff>=0.5

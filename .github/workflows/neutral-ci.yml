@@ -1,0 +1,25 @@
+name: neutral-ci
+
+# Tests for the platform-neutral layers (no Qualys/Tenable imports).
+on:
+  push:
+    paths: ["correlation/**", "remediation/**", "reachability/**"]
+  pull_request:
+    paths: ["correlation/**", "remediation/**", "reachability/**"]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        layer: [correlation, remediation, reachability]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install
+        run: pip install pytest PyYAML
+      - name: Test ${{ matrix.layer }}
+        working-directory: ${{ matrix.layer }}
+        run: pytest -q

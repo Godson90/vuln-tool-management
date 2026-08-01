@@ -1,0 +1,22 @@
+title = "vuln-scan gitleaks config"
+
+# Start from gitleaks' built-in rules, then allowlist known non-secrets in this repo:
+# test fixtures, redaction regex patterns, and documented placeholders.
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Test fixtures, redaction patterns, and documented placeholders — no real secrets"
+paths = [
+  '''.*/tests/.*''',
+  '''.*governance\.py''',          # contains a private-key REGEX, not a key
+  '''.*\.example\..*''',
+  '''.*/reachability\.example\.yaml''',
+]
+regexes = [
+  '''change-me''',
+  '''s3cret-token''',
+  '''demo-token''',
+  '''policy-uuid-here''',
+  '''BEGIN\[\^-\]\+PRIVATE KEY''',  # the redaction regex literal in governance.py
+]

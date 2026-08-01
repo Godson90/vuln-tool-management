@@ -1,0 +1,22 @@
+[Unit]
+Description=Reachability probe agent
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+# Token + allowlist come from /etc/probe-agent/env (root-only, 0600), not the unit file.
+EnvironmentFile=/etc/probe-agent/env
+ExecStart=/usr/bin/python3 /opt/probe-agent/probe_agent.py \
+  --host ${BIND_HOST} --port ${BIND_PORT} --token ${PROBE_AGENT_TOKEN} ${ALLOW_ARGS}
+Restart=on-failure
+RestartSec=5
+# Least privilege: dedicated user, read-only fs, no new privileges.
+User=probeagent
+Group=probeagent
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+
+[Install]
+WantedBy=multi-user.target

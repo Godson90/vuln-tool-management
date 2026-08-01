@@ -1,0 +1,37 @@
+---
+# Deploy + link the Nessus Agent across a Linux fleet.
+# Idempotent; safe to re-run. Linking key comes from Ansible Vault, not the repo.
+- name: Deploy Nessus Agent
+  hosts: linux_endpoints
+  become: true
+  vars:
+    tenable_linking_key: "{{ vault_tenable_linking_key }}"
+    agent_group: "{{ region }}"          # apac | emea | namer
+    agent_pkg_url: "https://artifactory.internal/tenable/NessusAgent.rpm"
+
+  tasks:
+    - name: Fetch agent package from internal repo
+      ansible.builtin.get_url:
+        url: "{{ agent_pkg_url }}"
+        dest: /tmp/NessusAgent.rpm
+        mode: "0644"
+
+    - name: Install Nessus Agent
+      ansible.builtin.package:
+        name: /tmp/NessusAgent.rpm
+        state: present
+
+    - name: Link agent to Tenable.io (runs once)
+      ansible.builtin.command:
+        cmd: >
+          /opt/nessus_agent/sbin/nessuscli agent link
+          --key={{ tenable_linking_key }} --groups={{ agent_group }}
+          --host=cloud.tenable.com --port=443
+        creates: /opt/nessus_agent/var/nessus/users
+      no_log: true
+
+    - name: Ensure agent service is enabled + running
+      ansible.builtin.service:
+        name: nessusagent
+        state: started
+        enabled: true
